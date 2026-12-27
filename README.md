@@ -1,9 +1,11 @@
 # ame-agent
 
+Filter that turns the output of coding CLIs into one common JSON-lines format.
+
 コーディング CLI(Claude Code・Gemini・Codex・OpenCode・Kimi)の出力を共通の JSON の行に直すフィルタ。
 
-[ame-shell](https://github.com/TatsuyaM2667/ame-shell)(Wayland のデスクトップシェル)の一部を、単独で使えるように切り出したものです。
-ame-shell は画面の要らない仕事を、1 つのことをして標準入出力でやりとりする小さなコマンドに分けています。これはその 1 つです。
+- 動くところ: Linux(glibc / musl)・FreeBSD・macOS
+- 1 つのことだけをして、標準入出力でやりとりします(Unix の考え方)。どのデスクトップ・スクリプト・バーからも使えます。[SeoritsuOS](https://github.com/TatsuyaM2667/SeoritsuOS)(旧名 ame-shell)から切り出したもので、SeoritsuOS は要りません。
 
 ## 使い方
 
@@ -25,16 +27,41 @@ ame-agent: コーディング CLI の出力を、共通の出来事(1 行 1 つ�
 -C を付けると、ツールの見出しのパスからそのフォルダを省く。
 ```
 
-## ビルド
+## 入れ方
+
+Arch Linux(AUR):
 
 ```sh
-zig build -Doptimize=ReleaseSafe   # zig-out/bin/ame-agent(Zig 0.13、libc だけ)
+yay -S ame-agent-git
+```
+
+ほかの OS(ソースから):
+
+```sh
+git clone https://github.com/TatsuyaM2667/ame-agent.git && cd ame-agent
+zig build -Doptimize=ReleaseSafe   # zig-out/bin/ame-agent
 zig build test
+zig build -Doptimize=ReleaseSafe --prefix ~/.local   # ~/.local/bin に入れる
+```
+
+- 作るのに要るもの: Zig 0.13
+
+## 部品として組み込む
+
+コマンドとして呼ぶほかに、Zig 0.13 のプロジェクトの依存に入れて、一緒に作れます。
+
+```sh
+zig fetch --save git+https://github.com/TatsuyaM2667/ame-agent
+```
+
+```zig
+const dep = b.dependency("ame-agent", .{ .target = target, .optimize = optimize });
+b.installArtifact(dep.artifact("ame-agent")); // コマンドを自分のものと一緒に入れる
+exe.root_module.addImport("ame-agent", dep.module("ame-agent")); // 中の部品(agentfmt)を @import("ame-agent") で使う
 ```
 
 ## このリポジトリについて
 
-正本は ame-shell の `src/cmd/ame-agent.zig` です。このリポジトリは `scripts/split-repos.sh` が生成して同期しています。
-直したいところがあれば ame-shell の方へお願いします。
+正本は SeoritsuOS の `src/cmd/ame-agent.zig` です。このリポジトリは `scripts/split-repos.sh` が生成して同期しています。直したいところがあれば SeoritsuOS の方へお願いします。
 
-ライセンス: GPL-3.0(ame-shell と同じ)
+ライセンス: GPL-3.0(SeoritsuOS と同じ)
